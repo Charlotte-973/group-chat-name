@@ -1,30 +1,33 @@
-"""Group-chat name entry.
+"""Single-purpose tool: persist a fixed group-chat title to disk.
 
-Picks one honest name for the chat where I pitch ideas and a judge
-decides whether any of them are worth paying for. The whole program
-is one string, one folder, one file -- and deliberately nothing else,
-so the result is the same every single time it runs.
+The chat is where new ideas get pitched and an AI judge decides which
+ones earn anything. This script has one job only: place that title, as
+a lone line with no line ending, into entry.txt inside the directory
+named by the environment, or /output when nothing is set.
 """
 
 import os
 
-# The name itself. Exactly this, nothing added, nothing trimmed.
-CHAT_NAME = "Me and the AI Who Decides If I Get Paid"
+# The title, kept verbatim. No extra spaces, no trailing newline.
+CHOSEN_TITLE = "Me and the AI Who Decides If I Get Paid"
 
 
-def where_to_write():
-    """Return the output folder, falling back to /output."""
+def pick_destination():
+    """Work out the folder that should receive entry.txt."""
     return os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
 
 
-def main():
-    folder = where_to_write()
-    os.makedirs(folder, exist_ok=True)
-    target = os.path.join(folder, "entry.txt")
-    with open(target, "w", encoding="utf-8") as handle:
-        handle.write(CHAT_NAME)
-    os.chmod(target, 0o644)
+def persist_title():
+    """Create the folder if needed and store the title as entry.txt."""
+    if not CHOSEN_TITLE or "\n" in CHOSEN_TITLE or "\r" in CHOSEN_TITLE:
+        raise ValueError("Chosen title must be a non-empty single line")
+    directory = pick_destination()
+    os.makedirs(directory, exist_ok=True)
+    destination = os.path.join(directory, "entry.txt")
+    with open(destination, "w", encoding="utf-8", newline="") as stream:
+        stream.write(CHOSEN_TITLE)
+    os.chmod(destination, 0o644)
 
 
 if __name__ == "__main__":
-    main()
+    persist_title()
